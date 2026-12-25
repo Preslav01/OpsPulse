@@ -1,0 +1,6 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: opspulse
+    static_configs:
+      - targets: ["opspulse:9108"]

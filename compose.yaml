@@ -1,0 +1,22 @@
+services:
+  demo:
+    image: python:3.13-slim
+    command: ["python", "-m", "http.server", "8000", "--directory", "/tmp"]
+    ports:
+      - "127.0.0.1:8000:8000"
+  opspulse:
+    build: .
+    volumes:
+      - ./examples/compose.toml:/config/checks.toml:ro
+    ports:
+      - "127.0.0.1:9108:9108"
+    depends_on:
+      - demo
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    volumes:
+      - ./examples/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      - opspulse

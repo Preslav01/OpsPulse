@@ -1,0 +1,14 @@
+interval = 10
+
+[[checks]]
+name = "demo-http"
+kind = "http"
+target = "http://127.0.0.1:8000/"
+expected_status = 200
+timeout = 3
+
+[[checks]]
+name = "demo-tcp"
+kind = "tcp"
+target = "127.0.0.1:8000"
+timeout = 2

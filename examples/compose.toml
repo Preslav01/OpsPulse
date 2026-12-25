@@ -1,0 +1,13 @@
+interval = 5
+
+[[checks]]
+name = "demo-site"
+kind = "http"
+target = "http://demo:8000/"
+timeout = 3
+
+[[checks]]
+name = "demo-port"
+kind = "tcp"
+target = "demo:8000"
+timeout = 2
