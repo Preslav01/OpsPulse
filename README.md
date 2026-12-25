@@ -1,6 +1,6 @@
 # OpsPulse
 
-A small, dependency-free Python monitoring toolkit for students, developers and teams learning CI/CD. Probe HTTP services and TCP ports, fail a deployment gate if a service is unavailable, or monitor a lab stack with Prometheus.
+A small, dependency-free Python monitoring toolkit for students, developers and teams learning CI/CD. Probe HTTP services and TCP ports, fail a deployment gate if a service is unavailable, or monitor a lab stack with Prometheus and Grafana.
 
 ## What it does
 
@@ -29,17 +29,26 @@ python3 -m opspulse serve examples/local.toml
 
 Inspect the exporter at http://127.0.0.1:9108/metrics or http://127.0.0.1:9108/status. Stop the demonstration service and observe the failed checks on the next cycle.
 
-## Docker / Prometheus lab
+## Docker / Prometheus / Grafana lab
 
 Requires Docker and the Compose plugin.
 
 ```bash
+export OPSPULSE_GRAFANA_PASSWORD='replace-with-a-strong-local-password'
 docker compose up --build -d
 docker compose ps
 curl http://127.0.0.1:9108/metrics
 ```
 
-Open Prometheus at http://127.0.0.1:9090 and run the query `opspulse_check_up`.
+Open Prometheus at http://127.0.0.1:9090 and run the query `opspulse_check_up`. Open the provisioned [Grafana dashboard](http://127.0.0.1:3000/d/opspulse-overview) and sign in as `admin` with the password you selected. It shows current successful and failed checks, success percentage, availability history, and latency history. All published ports are bound to loopback. Use a unique password and do not expose this teaching stack to the internet.
+
+To run the automated incident exercise from the repository directory while the stack is running:
+
+```bash
+python3 scripts/incident_demo.py
+```
+
+It verifies the initial state, provisioned dashboard, outage detection, Prometheus samples, and recovery. It temporarily stops only the Compose `demo` container and restarts it afterward. Never run it against a production Compose project.
 
 Demonstrate an incident:
 
@@ -92,13 +101,13 @@ Tests use Python's built-in unittest module:
 python3 -m unittest discover -s tests -v
 ```
 
-GitHub Actions runs tests on Python 3.11–3.13 and builds the container. A Jenkinsfile provides test, image build and container smoke-test stages; the Jenkins agent needs Python 3.11+ and access to a Docker daemon. The tests use loopback services and do not require external service availability.
+GitHub Actions runs tests on Python 3.11–3.13, builds the container, and runs an integrated Compose incident/recovery exercise using the Prometheus and Grafana APIs. A Jenkinsfile provides test, image build and container smoke-test stages; the Jenkins agent needs Python 3.11+ and access to a Docker daemon. The tests use loopback services and do not require external service availability.
 
 For deployment gating, run `python3 -m opspulse check checks.toml` after deployment. A nonzero exit code fails the pipeline step.
 
 ## Scope and status
 
-Version 0.1.0 is a first working release candidate, not an enterprise monitoring platform. Checks are static, with no persistent history, alerting, authentication, distributed agents or service-level guarantees. Planned improvements include alert rules, configurable retries, richer checks and dashboards. Contributions are welcome, especially reproducible bug reports and tests.
+Version 0.2.0 is a first working release candidate, not an enterprise monitoring platform. Checks are static, with no persistent history outside the demo Prometheus container, alerting, exporter authentication, distributed agents or service-level guarantees. Planned improvements include alert rules, configurable retries, richer checks and alerting dashboards. Contributions are welcome, especially reproducible bug reports and tests.
 
 ## License
 
