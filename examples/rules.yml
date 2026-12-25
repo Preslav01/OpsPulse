@@ -16,3 +16,10 @@ groups:
           severity: critical
         annotations:
           summary: "OpsPulse exporter cannot be scraped"
+      - alert: OpsPulseSnapshotStale
+        expr: opspulse_snapshot_fresh == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "OpsPulse has no fresh probe results"

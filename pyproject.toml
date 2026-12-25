@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "opspulse-toolkit"
-version = "0.3.0"
+version = "0.4.0"
 description = "Lightweight HTTP/TCP service health checks and Prometheus exporter"
 readme = "README.md"
 requires-python = ">=3.11"

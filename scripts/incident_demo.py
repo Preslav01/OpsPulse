@@ -46,6 +46,20 @@ def prometheus_values(expected):
     return by_check == {"demo-site": expected, "demo-port": expected}
 
 
+def fresh_metrics():
+    data = get_json("http://127.0.0.1:9108/status")
+    return data["fresh"] and data["cycles"] > 0 and all(c["attempts"] >= 1 for c in data["checks"])
+
+
+def result_counters_present():
+    query = urllib.parse.urlencode({"query": "opspulse_check_results_total"})
+    data = get_json(f"http://127.0.0.1:9090/api/v1/query?{query}")
+    results = data["data"]["result"]
+    observed = {(row["metric"]["check"], row["metric"]["outcome"]): float(row["value"][1]) for row in results}
+    return all(observed.get((check, outcome), 0) > 0
+               for check in ("demo-site", "demo-port") for outcome in ("success", "failure"))
+
+
 def fired_service_alerts(expected):
     data = get_json("http://127.0.0.1:9090/api/v1/alerts")
     alerts = {a["labels"]["check"] for a in data["data"]["alerts"]
@@ -59,7 +73,7 @@ def dashboard_present(password):
     data = get_json("http://127.0.0.1:3000/api/dashboards/uid/opspulse-overview",
                     {"Authorization": f"Basic {token}"})
     dashboard = data["dashboard"]
-    return dashboard["uid"] == "opspulse-overview" and len(dashboard["panels"]) == 5
+    return dashboard["uid"] == "opspulse-overview" and len(dashboard["panels"]) == 6
 
 
 def main():
@@ -79,6 +93,8 @@ def main():
     wait_for("Service readiness recovered", lambda: readiness(200))
     wait_for("Prometheus sees both checks recovered", lambda: prometheus_values(1))
     wait_for("Both service outage alerts have resolved", lambda: fired_service_alerts(set()))
+    wait_for("Snapshot freshness and attempts reported", fresh_metrics)
+    wait_for("Prometheus records success and failure counters", result_counters_present)
 
 
 if __name__ == "__main__":

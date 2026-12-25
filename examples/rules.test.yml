@@ -47,3 +47,23 @@ tests:
       - eval_time: 25s
         alertname: OpsPulseExporterDown
         exp_alerts: []
+  - interval: 5s
+    input_series:
+      - series: 'opspulse_snapshot_fresh{job="opspulse",instance="opspulse:9108"}'
+        values: '1 0 0 0 0 0 0 0 1'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: OpsPulseSnapshotStale
+        exp_alerts: []
+      - eval_time: 35s
+        alertname: OpsPulseSnapshotStale
+        exp_alerts:
+          - exp_labels:
+              job: opspulse
+              instance: opspulse:9108
+              severity: critical
+            exp_annotations:
+              summary: "OpsPulse has no fresh probe results"
+      - eval_time: 40s
+        alertname: OpsPulseSnapshotStale
+        exp_alerts: []

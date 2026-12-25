@@ -167,6 +167,13 @@ class ProbeTest(unittest.TestCase):
                 self.assertIn(b"opspulse_check_up", r.read())
             with urllib.request.urlopen(url + "/readyz") as r:
                 self.assertEqual(r.status, 200)
+            snapshot.stale_after = -1
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                urllib.request.urlopen(url + "/readyz")
+            self.assertEqual(error.exception.code, 503)
+            with urllib.request.urlopen(url + "/status") as r:
+                self.assertFalse(json.load(r)["fresh"])
+            snapshot.stale_after = 120
             snapshot.update([probe(Check("web", "http", self.url + "/missing"))])
             with self.assertRaises(urllib.error.HTTPError) as error:
                 urllib.request.urlopen(url + "/readyz")

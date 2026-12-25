@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Added validated per-check retries and attempt counts.
+- Added offline configuration validation, state transition logs and graceful SIGTERM handling.
+- Added snapshot freshness, stale readiness, result counters and a stale-snapshot alert.
+- Added reliability tests and an operational runbook.
+
 ## 0.3.0
 
 - Added Prometheus alert rules for service downtime and exporter failure.
