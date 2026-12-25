@@ -1,0 +1,18 @@
+groups:
+  - name: opspulse
+    interval: 5s
+    rules:
+      - alert: OpsPulseServiceDown
+        expr: opspulse_check_up == 0
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Health check {{ $labels.check }} is failing"
+      - alert: OpsPulseExporterDown
+        expr: up{job="opspulse"} == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "OpsPulse exporter cannot be scraped"

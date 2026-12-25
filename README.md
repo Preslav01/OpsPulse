@@ -10,6 +10,19 @@ A small, dependency-free Python monitoring toolkit for students, developers and 
 - Returns exit code **0** when all checks pass, **1** when a check fails, and **2** for configuration or startup errors.
 - Exposes periodic results via an HTTP exporter and supports GitHub Actions, Jenkins and Docker Compose.
 
+## Install the CLI
+
+From a checked-out copy of the repository, using Python 3.11 or newer:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+opspulse --version
+```
+
+The CLI has no third-party runtime dependencies. CI also builds a wheel and installs it into a clean environment. Download it from the Actions run artifacts if you want to test the packaged CLI. On Windows, activate the virtual environment with its Scripts activation command.
+
 ## Quick start (Python 3.11+)
 
 Clone the repository or extract its archive, then open a terminal in the project directory.
@@ -48,7 +61,7 @@ To run the automated incident exercise from the repository directory while the s
 python3 scripts/incident_demo.py
 ```
 
-It verifies the initial state, provisioned dashboard, outage detection, Prometheus samples, and recovery. It temporarily stops only the Compose `demo` container and restarts it afterward. Never run it against a production Compose project.
+It verifies the initial state, provisioned dashboard, outage detection, Prometheus samples, firing alerts, and resolved alerts after recovery. Prometheus evaluates the rules locally: sustained service failures (10 seconds) and exporter scrape failures (15 seconds). Inspect the Alerts page at http://127.0.0.1:9090/alerts. No external notifications or Alertmanager are configured. It temporarily stops only the Compose `demo` container and restarts it afterward. Never run it against a production Compose project.
 
 Demonstrate an incident:
 
@@ -107,7 +120,11 @@ For deployment gating, run `python3 -m opspulse check checks.toml` after deploym
 
 ## Scope and status
 
-Version 0.2.0 is a first working release candidate, not an enterprise monitoring platform. Checks are static, with no persistent history outside the demo Prometheus container, alerting, exporter authentication, distributed agents or service-level guarantees. Planned improvements include alert rules, configurable retries, richer checks and alerting dashboards. Contributions are welcome, especially reproducible bug reports and tests.
+Version 0.3.0 is an early educational release, not an enterprise monitoring platform. Checks are static, with no persistent history outside the demo Prometheus container, external alert notifications, exporter authentication, distributed agents or service-level guarantees. Planned improvements include external notification routing, configurable retries and richer checks. Contributions are welcome, especially reproducible bug reports and tests.
+
+## Feedback and adoption
+
+If you try OpsPulse, please open an issue using the feedback template and tell us what environment you used, what worked, and what should improve. Do not share internal hostnames, tokens or logs containing sensitive information. Actual feedback helps prioritize work.
 
 ## License
 

@@ -16,6 +16,8 @@ services:
     image: prom/prometheus:v3.0.1
     volumes:
       - ./examples/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./examples/rules.yml:/etc/prometheus/rules.yml:ro
+      - ./examples/rules.test.yml:/etc/prometheus/rules.test.yml:ro
     ports:
       - "127.0.0.1:9090:9090"
     depends_on:

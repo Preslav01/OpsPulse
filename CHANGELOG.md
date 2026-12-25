@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Added Prometheus alert rules for service downtime and exporter failure.
+- Added rule unit tests and verified firing and recovery in the monitoring lab.
+- Added wheel build and clean-environment installation to CI.
+- Added structured user feedback and bug reporting templates.
+
 ## 0.2.0
 
 - Added a provisioned Grafana dashboard for live service health and latency.

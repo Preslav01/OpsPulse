@@ -1,0 +1,49 @@
+rule_files:
+  - rules.yml
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - series: 'opspulse_check_up{check="web",kind="http"}'
+        values: '1 0 0 0 1 1'
+      - series: 'up{job="opspulse",instance="opspulse:9108"}'
+        values: '1 1 1 1 1 1'
+    alert_rule_test:
+      - eval_time: 10s
+        alertname: OpsPulseServiceDown
+        exp_alerts: []
+      - eval_time: 15s
+        alertname: OpsPulseServiceDown
+        exp_alerts:
+          - exp_labels:
+              check: web
+              kind: http
+              severity: warning
+            exp_annotations:
+              summary: "Health check web is failing"
+      - eval_time: 20s
+        alertname: OpsPulseServiceDown
+        exp_alerts: []
+      - eval_time: 20s
+        alertname: OpsPulseExporterDown
+        exp_alerts: []
+  - interval: 5s
+    input_series:
+      - series: 'up{job="opspulse",instance="opspulse:9108"}'
+        values: '1 0 0 0 0 1'
+    alert_rule_test:
+      - eval_time: 15s
+        alertname: OpsPulseExporterDown
+        exp_alerts: []
+      - eval_time: 20s
+        alertname: OpsPulseExporterDown
+        exp_alerts:
+          - exp_labels:
+              job: opspulse
+              instance: opspulse:9108
+              severity: critical
+            exp_annotations:
+              summary: "OpsPulse exporter cannot be scraped"
+      - eval_time: 25s
+        alertname: OpsPulseExporterDown
+        exp_alerts: []

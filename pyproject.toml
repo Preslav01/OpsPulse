@@ -4,12 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "opspulse-toolkit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Lightweight HTTP/TCP service health checks and Prometheus exporter"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Preslav01/OpsPulse"
+Issues = "https://github.com/Preslav01/OpsPulse/issues"
 
 [project.scripts]
 opspulse = "opspulse.__main__:main"

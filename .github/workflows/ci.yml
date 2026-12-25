@@ -34,4 +34,26 @@ jobs:
           export OPSPULSE_GRAFANA_PASSWORD="$(openssl rand -hex 24)"
           trap 'docker compose logs --tail=40; docker compose down --volumes' EXIT
           docker compose up --build -d
+          docker compose run --rm --no-deps -T -w /etc/prometheus --entrypoint promtool prometheus check config prometheus.yml
+          docker compose run --rm --no-deps -T -w /etc/prometheus --entrypoint promtool prometheus test rules rules.test.yml
           python3 scripts/incident_demo.py
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build and verify wheel
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python -m venv /tmp/opspulse-smoke
+          /tmp/opspulse-smoke/bin/pip install --no-deps dist/*.whl
+          cd /tmp
+          /tmp/opspulse-smoke/bin/opspulse --version
+          /tmp/opspulse-smoke/bin/python -c "import opspulse; assert opspulse.__version__ == '0.3.0'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opspulse-wheel
+          path: dist/*.whl
+          if-no-files-found: error

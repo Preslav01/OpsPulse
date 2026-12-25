@@ -116,7 +116,7 @@ def probe(check):
             with socket.create_connection(tcp_address(check.target), timeout=check.timeout):
                 ok, detail = True, "TCP connection established"
         else:
-            request = urllib.request.Request(check.target, headers={"User-Agent": "OpsPulse/0.2"})
+            request = urllib.request.Request(check.target, headers={"User-Agent": "OpsPulse/0.3"})
             opener = urllib.request.build_opener(NoRedirect())
             try:
                 with opener.open(request, timeout=check.timeout) as response:

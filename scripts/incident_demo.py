@@ -46,6 +46,14 @@ def prometheus_values(expected):
     return by_check == {"demo-site": expected, "demo-port": expected}
 
 
+def fired_service_alerts(expected):
+    data = get_json("http://127.0.0.1:9090/api/v1/alerts")
+    alerts = {a["labels"]["check"] for a in data["data"]["alerts"]
+              if a["labels"].get("alertname") == "OpsPulseServiceDown"
+              and a["state"] == "firing"}
+    return alerts == expected
+
+
 def dashboard_present(password):
     token = base64.b64encode(f"admin:{password}".encode()).decode()
     data = get_json("http://127.0.0.1:3000/api/dashboards/uid/opspulse-overview",
@@ -65,10 +73,12 @@ def main():
         subprocess.run(["docker", "compose", "stop", "demo"], check=True)
         wait_for("Outage detected by readiness endpoint", lambda: readiness(503))
         wait_for("Prometheus sees two failed checks", lambda: prometheus_values(0))
+        wait_for("Both service outage alerts are firing", lambda: fired_service_alerts({"demo-site", "demo-port"}))
     finally:
         subprocess.run(["docker", "compose", "start", "demo"], check=True)
     wait_for("Service readiness recovered", lambda: readiness(200))
     wait_for("Prometheus sees both checks recovered", lambda: prometheus_values(1))
+    wait_for("Both service outage alerts have resolved", lambda: fired_service_alerts(set()))
 
 
 if __name__ == "__main__":
